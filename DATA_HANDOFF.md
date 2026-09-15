@@ -2,7 +2,7 @@
 
 ## 1. Project Overview
 
-This document describes the data, NLP/parsing pipeline, matching foundation, and responsibilities handed off from M1 to M2.
+This document describes the data, NLP/parsing pipeline, matching foundation, feature engineering, and responsibilities handed off from M1 to M2.
 
 The project is an **AI Resume Screener** that processes resumes and job descriptions, extracts structured information, matches candidates with jobs, ranks candidates, and eventually provides ML-based scoring and explainable results.
 
@@ -23,23 +23,27 @@ M1 is responsible for:
 * Experience extraction
 * Project extraction
 
-### Additional M2 Work Completed by M1
+### Additional M2 Work Completed
 
-As an additional contribution to M2, M1 has completed the **SBERT-based matching foundation**:
+The following matching foundation and feature engineering components have been completed:
 
 * SBERT semantic matching
 * Resume–JD cosine similarity
 * Resume–JD matching foundation
 * Basic similarity-based resume-to-job ranking
+* Explicit skill matching
+* Feature engineering (20 deterministic features)
 
-### Matching Files Completed by M1
+### Matching Files Completed
 
 ```text
 ai/matching/
 ├── embeddings.py
 ├── similarity.py
 ├── matcher.py
-└── ranker.py
+├── ranker.py
+├── skill_matcher.py
+└── feature_engineering.py
 ```
 
 These modules provide the foundation for the remaining M2 matching and ML work.
@@ -60,9 +64,27 @@ The official M2 responsibilities are:
 * SHAP explanations
 * Ranking evaluation
 
-## M2 Work Already Completed by M1
+## M2 Work Completed
 
-The following M2-related work has already been implemented by M1:
+The following M2 components are **COMPLETED**:
+
+1. **SBERT semantic matching**
+2. **Cosine similarity**
+3. **Resume–JD matching foundation**
+4. **Basic similarity-based ranking**
+5. **Explicit skill matching**
+6. **Feature engineering**
+
+Relevant implementation files:
+
+* `ai/matching/embeddings.py`
+* `ai/matching/similarity.py`
+* `ai/matching/matcher.py`
+* `ai/matching/ranker.py`
+* `ai/matching/skill_matcher.py`
+* `ai/matching/feature_engineering.py`
+
+---
 
 ### 3.1 SBERT Semantic Matching
 
@@ -74,6 +96,8 @@ sentence-transformers/all-MiniLM-L6-v2
 
 The model generates 384-dimensional embeddings for resume and job-description text.
 
+File: `ai/matching/embeddings.py`
+
 ### 3.2 Cosine Similarity
 
 Implemented resume-to-job semantic similarity using cosine similarity.
@@ -84,17 +108,70 @@ The similarity module supports:
 * One-to-many similarity
 * Similarity matrices
 
-### 3.3 Resume–JD Matching
+File: `ai/matching/similarity.py`
 
-The matcher combines relevant resume and job fields into text and generates a semantic similarity score.
+### 3.3 Resume–JD Matching Foundation
+
+The matcher combines relevant resume and job fields into structured text representations, generates embeddings, and produces a semantic similarity score.
+
+File: `ai/matching/matcher.py`
 
 ### 3.4 Basic Similarity-Based Ranking
 
 A resume can be compared against multiple jobs and ranked according to semantic similarity.
 
-This is **basic similarity-based ranking only**.
+* Embeds candidate and job batch
+* Calculates cosine similarity scores
+* Sorts jobs by similarity
+* Assigns ranking positions with `top_k` support
 
-It is **not** the final ML ranking model.
+This is **basic similarity-based ranking only**. It is **not** the final ML ranking model.
+
+File: `ai/matching/ranker.py`
+
+### 3.5 Explicit Skill Matching
+
+Implemented dedicated, deterministic matching between candidate skills and job required skills:
+
+* Reads resume skills primarily from `extracted_skills`, falling back to `skills` safely
+* Reads job skills from `required_skills` (supporting list or string-encoded list via safe `ast.literal_eval`)
+* Normalizes skill names (case-insensitive, whitespace-trimmed, deduplicated)
+* Calculates explicit overlap metrics:
+  * Matched skills list
+  * Missing skills list
+  * Overlap count
+  * Skill match score (ratio of matched skills to required skills)
+
+File: `ai/matching/skill_matcher.py`
+
+### 3.6 Feature Engineering
+
+Implemented a deterministic feature engineering module that extracts a structured numerical feature dictionary for any candidate resume–job description pair. This module prepares the tabular features that the upcoming M2 ML ranking model will consume.
+
+The implementation provides exactly these **20 deterministic features**:
+
+* `skill_match_score`
+* `matched_skill_count`
+* `missing_skill_count`
+* `candidate_skill_count`
+* `required_skill_count`
+* `skill_jaccard_similarity`
+* `skill_coverage_ratio`
+* `semantic_similarity_overall`
+* `experience_entry_count`
+* `seniority_level_score`
+* `seniority_alignment`
+* `title_keyword_overlap`
+* `experience_tech_overlap_count`
+* `education_level_score`
+* `education_entry_count`
+* `has_stem_degree`
+* `project_count`
+* `project_tech_overlap_count`
+* `has_certifications`
+* `has_summary`
+
+File: `ai/matching/feature_engineering.py`
 
 ---
 
@@ -102,89 +179,22 @@ It is **not** the final ML ranking model.
 
 The following M2 work is still pending:
 
-## 4.1 Skill Matching
+## 4.1 Experience / Education / Project / Certification Matching
+Experience/education/project/certification matching beyond the current engineered features, if required.
 
-Implement explicit matching between:
+## 4.2 ML Ranking Model
+Build and train the machine-learning ranking/scoring model using the 20 engineered features. The model will improve upon the current basic similarity-based ranking.
 
-* Resume extracted skills
-* Job required skills
+## 4.3 Final Candidate Scoring
+Develop the final candidate/job-fit score using the ML model and engineered features. The existing `similarity_score` is **not** the final candidate score.
 
-This should go beyond simply including skills in the SBERT text.
+## 4.4 Advanced Candidate Ranking
+Implement the final candidate ranking pipeline using the ML-based candidate scores. The current `ranker.py` provides only the initial similarity-based ranking foundation.
 
-Possible outputs include:
+## 4.5 SHAP/XAI Explanations
+Implement Explainable AI using SHAP for the ML ranking/scoring model. The explanations should help show why a candidate received a particular score or ranking.
 
-* Matched skills
-* Missing skills
-* Skill overlap
-* Skill-match score
-
----
-
-## 4.2 Feature Engineering
-
-Create structured features for the ML ranking model.
-
-Potential features include:
-
-* Semantic similarity score
-* Skill-match score
-* Experience match
-* Education match
-* Project match
-* Certification match
-* Other relevant resume–job compatibility features
-
----
-
-## 4.3 Experience / Education / Project / Certification Matching
-
-Implement structured comparison between resume information and job requirements.
-
-This includes:
-
-* Experience matching
-* Education matching
-* Project relevance matching
-* Certification matching
-
-These features should contribute to the final candidate score/ranking.
-
----
-
-## 4.4 ML Ranking Model
-
-Build and train the machine-learning ranking/scoring model using the engineered features.
-
-The model should improve upon the current basic similarity-based ranking.
-
----
-
-## 4.5 Final Candidate Score
-
-Develop the final candidate/job-fit score using the ML model and engineered features.
-
-The existing `similarity_score` is **not** the final candidate score.
-
----
-
-## 4.6 Advanced Candidate Ranking
-
-Implement the final candidate ranking pipeline using the ML-based candidate scores.
-
-The current `ranker.py` provides only the initial similarity-based ranking foundation.
-
----
-
-## 4.7 SHAP Explanations
-
-Implement Explainable AI using SHAP for the ML ranking/scoring model.
-
-The explanations should help show why a candidate received a particular score or ranking.
-
----
-
-## 4.8 Ranking Evaluation
-
+## 4.6 Ranking Evaluation
 Evaluate the final ranking system using appropriate evaluation metrics and validation methods.
 
 ---
@@ -242,53 +252,36 @@ Job Description Parsing
 Structured Job Data
 ```
 
-The additional M2 matching foundation is:
+The matching foundation and feature engineering pipeline:
 
 ```text
-Structured Resume
+Structured Resume + Structured Job
         ↓
-Resume Text Construction
+Explicit Skill Matching (skill_matcher.py)
         ↓
-SBERT Embedding
+SBERT Embeddings & Cosine Similarity (embeddings.py, similarity.py, matcher.py)
         ↓
-        ┐
-        │ Cosine Similarity
-        │
-Job Text Construction
+Feature Vector Generation: 20 Features (feature_engineering.py)
         ↓
-SBERT Embedding
-        ↓
-Resume–JD Similarity
-        ↓
-Basic Similarity-Based Ranking
+Basic Similarity-Based Ranking (ranker.py)
 ```
 
-The planned complete M2 pipeline is:
+The overall project pipeline flow:
 
 ```text
-Resume + Job Description
+M1 parsing/extraction
         ↓
-Skill Matching
+M2 semantic matching
         ↓
-Feature Engineering
+M2 skill matching
         ↓
-Experience Matching
+M2 feature engineering
         ↓
-Education Matching
+M2 ML ranking/scoring
         ↓
-Project Matching
+M2 SHAP/XAI
         ↓
-Certification Matching
-        ↓
-ML Ranking Model
-        ↓
-Final Candidate Score
-        ↓
-Advanced Candidate Ranking
-        ↓
-SHAP Explanation
-        ↓
-Ranking Evaluation
+M3 backend/frontend/generative AI integration
 ```
 
 ---
@@ -626,36 +619,60 @@ This module is the **initial similarity-based ranking foundation** and does not 
 
 ---
 
+## `ai/matching/skill_matcher.py`
+
+Provides dedicated explicit skill matching between candidate resumes and job descriptions:
+
+* Reads resume skills (`extracted_skills` with fallback to `skills`)
+* Reads job skills (`required_skills` list or string-encoded list via safe `ast.literal_eval`)
+* Normalizes skill tokens (lowercase, stripped, deduplicated)
+* Calculates overlap metrics:
+  * `matched_skills`
+  * `missing_skills`
+  * `matched_skill_count`
+  * `skill_match_score`
+
+---
+
+## `ai/matching/feature_engineering.py`
+
+Provides deterministic feature extraction for tabular ML modeling:
+
+* Integrates `skill_matcher.py` for skill overlap metrics
+* Integrates `matcher.py` / `similarity.py` for semantic similarity
+* Extracts structured signals from experience, education, projects, and certifications
+* Implements domain stop-word filtering for title keyword overlap
+* Returns a dictionary of exactly 20 numerical features with strict numeric types (int/float)
+
+---
+
 # 14. Important Scope Boundary
 
 The following distinction must be maintained:
 
-### Already completed by M1
+### Completed (M1 + M2 Foundation)
 
 ```text
 SBERT semantic matching
 Cosine similarity
 Resume–JD matching foundation
 Basic similarity-based ranking
+Explicit skill matching
+Feature engineering (20 deterministic features)
 ```
 
-### Not yet completed
+### Remaining M2 Work (Not yet completed)
 
 ```text
-Dedicated skill matching
-Feature engineering
-Experience matching
-Education matching
-Project matching
-Certification matching
+Experience/education/project/certification matching beyond the current engineered features, if required
 ML ranking model
-Final candidate score
+Final candidate scoring
 Advanced candidate ranking
-SHAP explanations
+SHAP/XAI explanations
 Ranking evaluation
 ```
 
-Therefore, the current system should **not** be described as having completed the final ML-based candidate ranking or XAI pipeline.
+Therefore, the current system should **not** be described as having completed the final ML-based candidate ranking, final scoring, or SHAP/XAI pipeline.
 
 ---
 
@@ -670,9 +687,11 @@ ai-resume-screener/
 │   ├── generative/
 │   ├── matching/
 │   │   ├── embeddings.py
+│   │   ├── feature_engineering.py
 │   │   ├── matcher.py
 │   │   ├── ranker.py
-│   │   └── similarity.py
+│   │   ├── similarity.py
+│   │   └── skill_matcher.py
 │   │
 │   └── parsing/
 │       ├── resume_parser.py
@@ -710,6 +729,12 @@ The matching foundation was committed in:
 4810bce Add resume job matching and ranking
 ```
 
+The explicit skill matching and feature engineering modules were committed in:
+
+```text
+180f3b2 Add skill matching and feature engineering
+```
+
 Raw datasets under:
 
 ```text
@@ -726,7 +751,25 @@ Processed datasets and source-code files required for the project pipeline are m
 
 # 17. Handoff Summary
 
-### M1 has completed
+### Overall Project Pipeline & Status Summary
+
+```text
+M1 parsing/extraction
+        ↓
+M2 semantic matching
+        ↓
+M2 skill matching
+        ↓
+M2 feature engineering
+        ↓
+M2 ML ranking/scoring
+        ↓
+M2 SHAP/XAI
+        ↓
+M3 backend/frontend/generative AI integration
+```
+
+### Completed Work
 
 ```text
 Dataset collection
@@ -751,27 +794,27 @@ SBERT semantic matching
         ↓
 Cosine similarity
         ↓
-Resume–JD matching
+Resume–JD matching foundation
         ↓
 Basic similarity-based ranking
+        ↓
+Explicit skill matching
+        ↓
+Feature engineering (20 deterministic features)
 ```
 
-### M2 continues from here
+### Remaining M2 Work
 
 ```text
-Skill matching
-        ↓
-Feature engineering
-        ↓
-Experience/Education/Project/Certification matching
+Experience/education/project/certification matching beyond current features (if required)
         ↓
 ML ranking model
         ↓
-Final candidate score
+Final candidate scoring
         ↓
 Advanced candidate ranking
         ↓
-SHAP explanations
+SHAP/XAI explanations
         ↓
 Ranking evaluation
 ```
@@ -795,4 +838,3 @@ Gemini Generative AI Features
 ```
 
 This document should be updated as additional M2 and M3 components are completed.
-
