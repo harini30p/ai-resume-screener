@@ -1,0 +1,183 @@
+{
+  "model_type": "LGBMClassifier",
+  "feature_count": 20,
+  "feature_columns": [
+    "skill_match_score",
+    "matched_skill_count",
+    "missing_skill_count",
+    "candidate_skill_count",
+    "required_skill_count",
+    "skill_jaccard_similarity",
+    "skill_coverage_ratio",
+    "semantic_similarity_overall",
+    "experience_entry_count",
+    "seniority_level_score",
+    "seniority_alignment",
+    "title_keyword_overlap",
+    "experience_tech_overlap_count",
+    "education_level_score",
+    "education_entry_count",
+    "has_stem_degree",
+    "project_count",
+    "project_tech_overlap_count",
+    "has_certifications",
+    "has_summary"
+  ],
+  "label_mapping": {
+    "No Fit": 0,
+    "Potential Fit": 1,
+    "Good Fit": 2
+  },
+  "target_names": [
+    "No Fit",
+    "Potential Fit",
+    "Good Fit"
+  ],
+  "train_samples": 68014,
+  "val_samples": 12003,
+  "test_samples": 13716,
+  "hyperparameters": {
+    "boosting_type": "gbdt",
+    "class_weight": "balanced",
+    "colsample_bytree": 1.0,
+    "importance_type": "split",
+    "learning_rate": 0.1,
+    "max_depth": -1,
+    "min_child_samples": 20,
+    "min_child_weight": 0.001,
+    "min_split_gain": 0.0,
+    "n_estimators": 100,
+    "n_jobs": null,
+    "num_leaves": 31,
+    "objective": "multiclass",
+    "random_state": 42,
+    "reg_alpha": 0.0,
+    "reg_lambda": 0.0,
+    "subsample": 1.0,
+    "subsample_for_bin": 200000,
+    "subsample_freq": 0,
+    "num_class": 3,
+    "verbose": -1
+  },
+  "validation_metrics": {
+    "split": "validation",
+    "sample_count": 12003,
+    "accuracy": 0.6391735399483462,
+    "macro_precision": 0.48061075967557465,
+    "macro_recall": 0.5717419673745925,
+    "macro_f1": 0.48795189655491916,
+    "balanced_accuracy": 0.5717419673745925,
+    "per_class_report": {
+      "No Fit": {
+        "precision": 0.9073941134242641,
+        "recall": 0.698574112965624,
+        "f1-score": 0.7894079440419686,
+        "support": 9047.0
+      },
+      "Potential Fit": {
+        "precision": 0.31013147718484146,
+        "recall": 0.3844678811121764,
+        "f1-score": 0.3433219178082192,
+        "support": 2086.0
+      },
+      "Good Fit": {
+        "precision": 0.22430668841761828,
+        "recall": 0.632183908045977,
+        "f1-score": 0.33112582781456956,
+        "support": 870.0
+      },
+      "accuracy": 0.6391735399483462,
+      "macro avg": {
+        "precision": 0.48061075967557465,
+        "recall": 0.5717419673745925,
+        "f1-score": 0.48795189655491916,
+        "support": 12003.0
+      },
+      "weighted avg": {
+        "precision": 0.7540844475947867,
+        "recall": 0.6391735399483462,
+        "f1-score": 0.6786655553190294,
+        "support": 12003.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        6320,
+        1600,
+        1127
+      ],
+      [
+        509,
+        802,
+        775
+      ],
+      [
+        136,
+        184,
+        550
+      ]
+    ],
+    "mean_max_predicted_probability": 0.5941605567573798
+  },
+  "test_metrics": {
+    "split": "test",
+    "sample_count": 13716,
+    "accuracy": 0.5986439195100612,
+    "macro_precision": 0.49992975546214763,
+    "macro_recall": 0.5263789152642122,
+    "macro_f1": 0.507996728031036,
+    "balanced_accuracy": 0.5263789152642122,
+    "per_class_report": {
+      "No Fit": {
+        "precision": 0.780054467643626,
+        "recall": 0.710908876019383,
+        "f1-score": 0.7438783081869899,
+        "support": 8461.0
+      },
+      "Potential Fit": {
+        "precision": 0.390646877625315,
+        "recall": 0.38944723618090454,
+        "f1-score": 0.3900461344890256,
+        "support": 3582.0
+      },
+      "Good Fit": {
+        "precision": 0.32908792111750207,
+        "recall": 0.47878063359234907,
+        "f1-score": 0.39006574141709277,
+        "support": 1673.0
+      },
+      "accuracy": 0.5986439195100612,
+      "macro avg": {
+        "precision": 0.49992975546214763,
+        "recall": 0.5263789152642122,
+        "f1-score": 0.507996728031036,
+        "support": 13716.0
+      },
+      "weighted avg": {
+        "precision": 0.6233524393712583,
+        "recall": 0.5986439195100612,
+        "f1-score": 0.6083172648513128,
+        "support": 13716.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        6015,
+        1641,
+        805
+      ],
+      [
+        1359,
+        1395,
+        828
+      ],
+      [
+        337,
+        535,
+        801
+      ]
+    ],
+    "mean_max_predicted_probability": 0.5804608666337076
+  },
+  "training_time_seconds": 1.33
+}
