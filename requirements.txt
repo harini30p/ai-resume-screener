@@ -5,3 +5,12 @@ sentence-transformers
 scikit-learn
 pandas
 numpy
+fastapi
+uvicorn[standard]
+pydantic
+python-multipart
+sqlalchemy
+psycopg2-binary
+alembic
+python-dotenv
+google-genai
