@@ -16,7 +16,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.routers import dashboard, feedback, jobs, matching, resumes
+from backend.routers import dashboard, feedback, genai, jobs, matching, resumes
 from database.connection import init_db
 
 load_dotenv()
@@ -81,3 +81,4 @@ app.include_router(jobs.router, prefix=API_V1_PREFIX)
 app.include_router(matching.router, prefix=API_V1_PREFIX)
 app.include_router(feedback.router, prefix=API_V1_PREFIX)
 app.include_router(dashboard.router, prefix=API_V1_PREFIX)
+app.include_router(genai.router, prefix=API_V1_PREFIX)
