@@ -1,13 +1,5 @@
 # AI-Based Resume Screening and Job Recommendation System
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.100%2B-009688?logo=fastapi&logoColor=white)
-![React](https://img.shields.io/badge/React-19.2-61DAFB?logo=react&logoColor=black)
-![Vite](https://img.shields.io/badge/Vite-8.3-646CFF?logo=vite&logoColor=white)
-![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-ORM-red)
-![Sentence-Transformers](https://img.shields.io/badge/SBERT-all--MiniLM--L6--v2-orange)
-![LightGBM](https://img.shields.io/badge/LightGBM-Classifier-brightgreen)
-![Gemini](https://img.shields.io/badge/Google%20Gemini-GenAI-4285F4?logo=google&logoColor=white)
 
 An AI-powered recruitment assistance system that automates resume screening and helps recruiters and candidates evaluate job-resume alignment using Natural Language Processing (NLP), Sentence-BERT (SBERT) semantic similarity, explicit skill matching, Machine Learning (LightGBM), and Google Gemini generative AI insights.
 
@@ -463,17 +455,6 @@ npm run dev
 
 ---
 
-## Screenshots
-
-> *Placeholders — add screenshots of your running application here.*
-
-- **Dashboard View**: `![Dashboard](docs/screenshots/dashboard.png)`
-- **Resume Upload & Parsing**: `![Resumes](docs/screenshots/resumes.png)`
-- **Candidate-Job Matching**: `![Matching](docs/screenshots/matching.png)`
-- **GenAI Insights**: `![GenAI](docs/screenshots/genai.png)`
-
----
-
 ## Dataset and References
 
 - **Raw Resume Dataset**: Located in `data/raw/resumes/master_resumes.jsonl` (see `data/raw/resumes/README.md` for dataset details).
@@ -491,6 +472,3 @@ npm run dev
 
 ---
 
-## Contributors
-
-- **Project Author(s)**: *Add your name(s), GitHub profile(s), and academic details here.*
